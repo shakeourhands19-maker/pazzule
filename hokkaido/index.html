@@ -63,6 +63,7 @@ header button{background:rgba(255,255,255,.14);font-size:14px}
 .opts button{background:var(--soft);font-size:14px;padding:0 12px}
 .opts button[aria-pressed=true]{background:#0f4c5c;color:#fff;outline:2px solid var(--acc)}
 .opts small{opacity:.75;font-size:13px;margin-left:4px}
+#top{display:block;text-align:center;margin-top:10px;padding:10px;color:inherit;font-size:15px}
 #desc,#best{font-size:14px;margin:8px 0 0}
 #panel .main,#panel .alt{width:100%;margin-top:10px;font-size:17px;min-height:50px}
 #panel .alt{background:var(--soft);font-weight:700;font-size:15px}
@@ -70,7 +71,7 @@ header button{background:rgba(255,255,255,.14);font-size:14px}
 </head>
 <body>
 <div id="app">
-<header><h1>北海道 市町村パズル<small id="sub">読み込み中…</small></h1><button id="menuBtn" type="button">設定</button></header>
+<header><h1>北海道 市町村パズル<small id="sub">読み込み中…</small></h1><button id="menuBtn" type="button">ホーム</button></header>
 <div id="mapwrap">
 <svg id="map" aria-label="白地図"><g id="vp"><path id="gray"/><g id="ms"></g><path id="lr"/><g id="dots"></g></g><g id="labs"></g></svg>
 <div id="msg" role="status">地図データを読み込んでいます…</div>
@@ -98,6 +99,7 @@ header button{background:rgba(255,255,255,.14);font-size:14px}
 <button id="cont" class="main" type="button" hidden></button>
 <button id="go" class="main" type="button" disabled>スタート</button>
 <button id="back" class="alt" type="button" hidden>閉じて戻る</button>
+<a id="top" href="../" hidden>パズル選択へ</a>
 </div></div>
 <script>
 {
@@ -434,6 +436,9 @@ $('peek').onclick=()=>{
 $('retry').onclick=()=>{cfg={scope:S.scope,mode:S.mode,what:S.what};start(null,S.list.filter(m=>S.miss[m.c]))};
 $('again').onclick=()=>{cfg={scope:S.scope,mode:S.mode,what:S.what};start()};
 
+/* トップページがあるのはGitHub版だけ */
+$('top').hidden=!/\.github\.io$/.test(location.hostname);
+
 /* ---------- 読み込み ---------- */
 fetch('data.json').then(r=>r.json()).then(d=>{
   D=d;for(const m of D.m)byC[m.c]=m;
@@ -446,7 +451,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
     $('gray').setAttribute('d',D.G);$('whatBox').hidden=false;
   }else $('lr').setAttribute('d',D.L.reg);
   const c=store.cfg;if(c&&c.scope<D.R.length)cfg={...cfg,...c};
-  $('sub').textContent='設定を選んでスタート';msg('');setupView();fitView();
+  $('sub').textContent='遊び方を選んでスタート';msg('');setupView();fitView();
 }).catch(e=>{console.error(e);msg('地図データを読み込めませんでした。ページを開き直してください。');$('best').textContent='地図データを読み込めませんでした。ページを開き直してください。'});
 }
 </script>
