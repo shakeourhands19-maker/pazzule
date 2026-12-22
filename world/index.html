@@ -2,363 +2,451 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>世界の国パズル</title>
-<meta name="claude:search" content="世界201の国と地域の位置を覚えるための白地図パズル。あいうえお順の国名カードを世界地図へドラッグする選択肢モードと、国をタップして名前を入力する自由入力モードがあり、確認ボタンで答え合わせする。アジアやヨーロッパなど地域ごとの出題も選べる。地理の暗記ゲーム、白地図クイズ。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="claude:search" content="世界201の国と地域の名前と首都を覚える白地図パズル。答え入りの地図を見る学習モード、カードをドラッグする選択肢モード、打ち込む自由入力モードがあり、途中でも答え合わせできる。地域ごとにも出題。地理の暗記、国名・首都クイズ。">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#cfe4ec,#0c2a33);--land:light-dark(#fffdf6,#e4e0d4);--off:light-dark(#dfe3e2,#3a4a4f);--ink:light-dark(#10232a,#eef4f5);--line:#6f8790;--bar:light-dark(#0f4c5c,#082029);--acc:#e4572e;--put:#ffe3a3;--ok:#9fd8a6;--ng:#f4a291;--card:light-dark(#fff,#16343e)}
+:root{color-scheme:light dark;--sea:light-dark(#cfe4ec,#0c2a33);--land:light-dark(#fffdf6,#e4e0d4);--off:light-dark(#d9dfdf,#3a4a4f);--ink:light-dark(#10232a,#eef4f5);--bar:light-dark(#0f4c5c,#082029);--acc:#e4572e;--put:#ffe3a3;--ok:#9fd8a6;--ng:#f4a291;--pk:#cdbdf0;--card:light-dark(#fff,#16343e);--soft:light-dark(#e8eef0,#24434d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;color:inherit}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
 #app{display:flex;flex-direction:column;height:100dvh}
 header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 10px}
 header h1{font-size:17px;margin:0;font-weight:900;flex:1;line-height:1.2}
-header small{display:block;font-weight:500;font-size:12px;opacity:.8}
-header button{background:rgba(255,255,255,.14);color:#fff;font-size:14px;min-height:40px}
+header small{display:block;font-weight:500;font-size:13px;opacity:.85}
+header button{background:rgba(255,255,255,.14);font-size:14px}
+@media(max-height:520px){header{display:none}}
 #mapwrap{flex:1;position:relative;overflow:hidden}
 #map{width:100%;height:100%;display:block;touch-action:none}
-#map .m{fill:var(--land);stroke:#5f7a83;stroke-width:.6;vector-effect:non-scaling-stroke}#gray{fill:var(--off);stroke:#8da0a6;stroke-width:.4;vector-effect:non-scaling-stroke;pointer-events:none}#dots .m{stroke:#24424b;stroke-width:1.3}#dots .m.off{display:none}
-#map .m.off{fill:var(--off)}
-#map .m.put{fill:var(--put)}
-#map .m.hot{fill:var(--acc)}
-#map .m.cur{fill:var(--acc)}#map .m.ok{fill:var(--ok)}#map .m.ng{fill:var(--ng)}
-#map path.l{fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
-#lm{stroke:var(--line);stroke-width:.7}#lr{stroke:#24424b;stroke-width:1.8}#lc{stroke:#4d6d77;stroke-width:1}
-#labs text{fill:#10232a;stroke:#fffdf6;paint-order:stroke;text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none}
-#labs text.ng{fill:#b3261e}#labs text.ans{fill:#1f5f2c}
+.m{fill:var(--land);stroke:#6f8790;stroke-width:.7;vector-effect:non-scaling-stroke}
+.m.off{fill:var(--off)}.m.put{fill:var(--put)}.m.ng{fill:var(--ng)}.m.ok{fill:var(--ok)}.m.pk{fill:var(--pk)}.m.cur,.m.hot{fill:var(--acc)}
+#gray{fill:var(--off);stroke:#8da0a6;stroke-width:.4}
+#lr{fill:none;stroke:#24424b;stroke-width:1.8}
+#gray,#lr{vector-effect:non-scaling-stroke;pointer-events:none}
+#dots .m{stroke:#24424b;stroke-width:1.2}#dots .m.off{display:none}
+#labs text{fill:#10232a;stroke:#fffdf6;stroke-width:3.2px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;font-weight:700;font-size:12px;pointer-events:none}
+#labs text.base{font-weight:500;font-size:11px;fill:#40565e}#labs text.ng{fill:#b3261e}#labs text.ok{fill:#14532b}#labs text.pk{fill:#4b3192}
 #zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:44px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:20px;font-weight:700}
-#msg{position:absolute;left:8px;top:8px;right:60px;font-size:13px;background:color-mix(in srgb,var(--card) 88%,transparent);padding:6px 10px;border-radius:10px;pointer-events:none}
+#msg{position:absolute;left:8px;top:8px;max-width:calc(100% - 68px);font-size:14px;line-height:1.4;background:var(--card);padding:6px 10px;border-radius:10px;pointer-events:none}
+#bottom{background:var(--bar);padding:8px;color:#fff}
+#tray{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto;padding-bottom:4px;min-height:100px;align-content:start}
+#tray:empty::before{content:"カードを全部置きました。「確認」で答え合わせ！";font-size:14px;padding:8px 4px;white-space:nowrap}
+.card{background:var(--card);color:var(--ink);border-radius:9px;padding:4px 12px;font-weight:700;font-size:15px;line-height:1.3;touch-action:pan-x;white-space:nowrap;border:2px solid transparent}
+.card small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.card.sel{border-color:var(--acc);background:#fff1ea;color:#10232a}
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9;transform:translate(-50%,-150%);box-shadow:0 6px 16px rgba(0,0,0,.35);display:none}
+.row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.sec{background:rgba(255,255,255,.16);font-size:14px;padding:0 11px;white-space:nowrap}
+.sec[aria-pressed=true]{background:var(--pk);color:#10232a}
+.main{background:var(--acc);color:#fff;font-weight:900}
+.main:disabled{background:#5b7178;color:#c9d3d6;cursor:default}
+#count{flex:1;font-size:14px;line-height:1.3}
+#count b{font-size:17px}
+#q{font-size:15px;margin-bottom:6px;font-weight:700}
+#fm{display:flex;gap:6px}
+#tx{flex:1;font:inherit;border:0;border-radius:10px;padding:0 12px;min-height:44px;background:#fff;color:#10232a;-webkit-user-select:text;user-select:text}#tx:disabled{opacity:.5}
+#study{min-height:104px}
+#sn{font-size:26px;font-weight:900;line-height:1.2}#sy{font-size:15px;opacity:.85}#sc{font-size:17px;font-weight:700;margin-top:2px}#st{font-size:13px;opacity:.9}
+#setup{position:fixed;inset:0;background:var(--bar);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:10;padding:16px}
+#panel{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:520px;width:100%}
+#panel h2{font-size:26px;line-height:1.15;margin:0;font-weight:900}
+#panel h3{font-size:15px;margin:14px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{background:var(--soft);font-size:14px;padding:0 12px}
+.opts button[aria-pressed=true]{background:#0f4c5c;color:#fff;outline:2px solid var(--acc)}
+.opts small{opacity:.75;font-size:13px;margin-left:4px}
+#desc,#best{font-size:14px;margin:8px 0 0}
+#panel .main,#panel .alt{width:100%;margin-top:10px;font-size:17px;min-height:50px}
+#panel .alt{background:var(--soft);font-weight:700;font-size:15px}
 </style>
+</head>
+<body>
 <div id="app">
 <header><h1>世界の国パズル<small id="sub">読み込み中…</small></h1><button id="menuBtn" type="button">設定</button></header>
 <div id="mapwrap">
-<svg id="map" aria-label="世界の白地図"><g id="vp"><path id="gray"/><g id="ms"></g><g id="dots"></g><g id="labs"></g></g></svg>
-<div id="msg">地図データを読み込んでいます…</div>
-<div id="zoom"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">－</button><button type="button" id="zfit" aria-label="全体表示" style="font-size:13px">全体</button></div>
+<svg id="map" aria-label="白地図"><g id="vp"><path id="gray"/><g id="ms"></g><path id="lr"/><g id="dots"></g></g><g id="labs"></g></svg>
+<div id="msg" role="status">地図データを読み込んでいます…</div>
+<div id="zoom"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">－</button><button type="button" id="zfit" style="font-size:14px">全体</button></div>
 </div>
-<style>
-#bottom{background:var(--bar);padding:8px 8px calc(8px + env(safe-area-inset-bottom));color:#fff}
-#tray{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto;padding-bottom:4px;min-height:96px;align-content:start}
-.card{background:var(--card);color:var(--ink);border-radius:9px;padding:5px 12px;font-weight:700;font-size:15px;line-height:1.25;touch-action:pan-x;box-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap;border:2px solid transparent}
-.card small{display:block;font-size:11px;font-weight:500;opacity:.7}.card.sel{border-color:var(--acc);background:#fff1ea;color:#10232a}
-#tray:empty::before{content:attr(data-m);font-size:14px;opacity:.85;padding:8px 4px;white-space:nowrap}
-#row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}#extra{display:flex;gap:6px;flex-wrap:wrap}#check[hidden]{display:none}
-#count{flex:1;font-size:14px;white-space:nowrap}#row .sec{padding:0 10px;font-size:13px}
-#check{background:var(--acc);color:#fff;font-weight:900;font-size:16px;padding:0 22px}
-#check:disabled{background:#5b7178;color:#c9d3d6;cursor:default}
-#row .sec{background:rgba(255,255,255,.16);color:#fff;font-size:14px}
-#inp{min-height:96px}#tray[hidden],#inp[hidden]{display:none}#curName{font-size:14px;margin-bottom:6px;opacity:.9}
-#fm{display:flex;gap:6px}#tx{flex:1;font:inherit;font-size:16px;border:0;border-radius:10px;padding:0 12px;min-height:44px;background:#fff;color:#10232a}#tx:disabled{opacity:.5}
-#fm button{background:var(--acc);color:#fff;font-weight:900}#inpBtns{display:flex;gap:6px;margin-top:6px}#inpBtns .sec{min-height:36px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.16);color:#fff}
-#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9;transform:translate(-50%,-140%);box-shadow:0 6px 16px rgba(0,0,0,.35);display:none}
-</style>
 <div id="bottom">
-<div id="inp" hidden><div id="curName">地図の国をタップして名前を入力</div><form id="fm"><input id="tx" type="text" autocomplete="off" enterkeyhint="next" placeholder="例：にほん／日本" aria-label="国名"><button type="submit">決定</button></form><div id="inpBtns"><button type="button" class="sec" id="clr">消す</button><button type="button" class="sec" id="skip">次へ</button><button type="button" class="sec" id="cls">閉じる</button></div></div>
-<div id="tray" data-m="カードを全部置きました。確認ボタンで答え合わせ！"></div>
-<div id="row"><span id="count"></span><span id="extra"></span><button id="check" type="button" disabled>確認</button></div>
+<div id="tray"></div>
+<div id="inp" hidden><div id="q"></div><form id="fm"><input id="tx" type="text" autocomplete="off" enterkeyhint="next" aria-label="答え"><button class="main" type="submit">決定</button><button class="sec" type="button" id="skip">次へ</button></form></div>
+<div id="study" hidden><div id="sn"></div><div id="sy"></div><div id="sc"></div><div id="st"></div>
+<div class="row"><button class="sec" type="button" id="prev">前へ</button><button class="sec" type="button" id="next">次へ</button><button class="sec" type="button" id="hideBtn" aria-pressed="false">答えを隠す</button><button class="main" type="button" id="flip" hidden>めくる</button></div></div>
+<div class="row" id="row"><span id="count"></span><button class="sec" id="peek" type="button" aria-pressed="false">答えを見る</button><button class="main" id="check" type="button" disabled>確認</button></div>
+<div class="row" id="end" hidden><button class="main" id="retry" type="button">苦手だけもう一度</button><button class="sec" id="again" type="button">最初から</button></div>
 </div>
 </div>
 <div id="ghost" class="card"></div>
-<style>
-#setup{position:fixed;inset:0;background:color-mix(in srgb,var(--bar) 92%,transparent);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:10;padding:16px}
-#setup[hidden]{display:none}
-#panel{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:520px;width:100%}
-#panel h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:900}
-#panel p{margin:0 0 14px;font-size:14px;opacity:.85}
-#panel h3{font-size:15px;margin:14px 0 6px}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button{background:light-dark(#e8eef0,#24434d);color:var(--ink);font-size:14px;min-height:42px;padding:0 12px}
-.opts button[aria-pressed=true]{background:var(--bar);color:#fff;outline:2px solid var(--acc)}
-.opts button small{opacity:.7;font-size:12px;margin-left:3px}
-#go{margin-top:18px;width:100%;background:var(--acc);color:#fff;font-size:18px;font-weight:900;min-height:52px}
-#best{font-size:13px;margin-top:8px;opacity:.8;min-height:1em}
-</style>
-<div id="setup">
-<div id="panel">
+<div id="setup"><div id="panel">
 <h2>世界の国パズル</h2>
-<p>選択肢ありは、あいうえお順に並んだカードを白地図へドラッグ（タップで選んで地図をタップでもOK）。自由入力は、国をタップして名前を入力します。小さい国は丸い印で示しています。ひらがなでも正解です。</p>
-<h3>出題範囲</h3>
+<div id="whatBox" hidden><h3>覚えるもの</h3><div class="opts" id="whatOpts"><button type="button" data-v="n">国名</button><button type="button" data-v="cap">首都</button></div></div>
+<h3>遊び方</h3>
+<div class="opts" id="modeOpts"><button type="button" data-v="s">学習（答えを見る）</button><button type="button" data-v="c">選択肢あり</button><button type="button" data-v="f">自由入力</button></div>
+<p id="desc"></p>
+<h3>範囲</h3>
 <div class="opts" id="scopeOpts"></div>
-<h3>答え方</h3>
-<div class="opts" id="modeOpts"><button type="button" data-v="c" aria-pressed="true">選択肢あり</button><button type="button" data-v="f" aria-pressed="false">自由入力</button></div>
-<div id="best"></div>
-<button id="go" type="button">スタート</button>
-</div>
-</div>
+<p id="best"></p>
+<button id="cont" class="main" type="button" hidden></button>
+<button id="go" class="main" type="button" disabled>スタート</button>
+<button id="back" class="alt" type="button" hidden>閉じて戻る</button>
+</div></div>
 <script>
 {
-const $=id=>document.getElementById(id);
-const NS='http://www.w3.org/2000/svg';
-const short=n=>n;
-let D=null,cfg={scope:-1,mode:'c'},S=null;
-let view={s:1,x:0,y:0},fit=null;
-const svg=$('map'),vp=$('vp'),byC={},pathEl={},dotEl={};const isDot=m=>m.a<3.5;
-let store={};try{store=JSON.parse(localStorage.getItem('wdpz')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('wdpz',JSON.stringify(store))}catch(e){}};
-const key=()=>cfg.scope+'|'+cfg.mode;
-const byYomi=(a,b)=>byC[a].k.localeCompare(byC[b].k,'ja');
+const A={"key": "wdpz2", "town": false, "all": "全世界", "unit": "か国", "thing": "国", "ex": "例：にほん／日本", "max": 90};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const svg=$('map'),vp=$('vp'),byC={},pathEl={},dotEl={};
+let D=null,S=null,cfg={scope:-1,mode:'c',what:'n'},view={s:1,x:0,y:0},fit={s:1},base=1;
 
-/* 入力の正規化：全角半角・空白・中黒・カタカナ→ひらがな・ヴ→ブ */
+/* ---------- 保存（best＝1回目で正解した最高数、run＝途中経過） ---------- */
+let store={best:{},run:{}};
+try{const o=JSON.parse(localStorage.getItem(A.key)||'{}');store={best:o.best||{},run:o.run||{},cfg:o.cfg}}catch(e){}
+const flush=()=>{try{localStorage.setItem(A.key,JSON.stringify(store))}catch(e){}};
+const keyOf=c=>[c.scope,c.mode,c.what].join('|');
+function saveRun(){
+  if(!S||S.mode==='s')return;
+  const k=keyOf(S);
+  if(done()||!(Object.keys(S.ans).length+Object.keys(S.fix).length+Object.keys(S.wrong).length))delete store.run[k];
+  else store.run[k]={list:S.list.map(m=>m.c),sub:S.sub,ans:S.ans,fix:S.fix,wrong:S.wrong,miss:S.miss};
+  flush();
+}
+
+/* ---------- 名前と判定 ---------- */
+const cap=()=>S&&S.what==='cap';
+const nm=m=>cap()?m.cn:m.n, yo=m=>cap()?m.ck:m.k;
 const V={'ゔぁ':'ば','ゔぃ':'び','ゔぇ':'べ','ゔぉ':'ぼ','ゔ':'ぶ'};
-const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[\s・･=＝.,、。\-]+/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/ゔ[ぁぃぇぉ]?/g,c=>V[c]||'ぶ').replace(/及び/g,'および');
-const SUF=['連邦民主共和国','民主社会主義共和国','イスラム共和国','社会主義共和国','人民民主共和国','民主共和国','連邦共和国','連合共和国','人民共和国','協同共和国','多民族国','アラブ共和国','共和国','連合王国','大公国','公国','王国','連邦','合衆国','独立国','国'].map(norm);
+const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[\s・･=.,、。\-]+/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/ゔ[ぁぃぇぉ]?/g,c=>V[c]||'ぶ').replace(/及び/g,'および');
+const SUF=['連邦民主共和国','民主社会主義共和国','イスラム共和国','社会主義共和国','人民民主共和国','民主人民共和国','民主共和国','連邦共和国','連合共和国','人民共和国','協同共和国','多民族国','アラブ共和国','共和国','連合王国','大公国','公国','王国','連邦','連合','合衆国','独立国','国'].map(norm);
 function buildAccept(){
-  for(const m of D.m){m.acc=new Set([m.n,m.k,...m.al].map(norm));}
+  if(A.town){
+    const cnt={},alt={'市':['し'],'町':['ちょう','まち'],'村':['むら','そん']};
+    for(const m of D.m){const b=m.n.slice(0,-1);cnt[b]=(cnt[b]||0)+1}
+    for(const m of D.m){
+      const b=m.n.slice(0,-1),s=new Set([m.n,m.k]);
+      for(const a of alt[m.n.slice(-1)])s.add(m.b+a);
+      if(cnt[b]===1){s.add(b);s.add(m.b)}
+      m.acc=new Set([...s].map(norm));
+    }
+  }else for(const m of D.m){
+    m.acc=new Set([m.n,m.k,...m.al].map(norm));
+    if(m.cn)m.cacc=new Set([m.cn,m.ck,...m.ca].map(norm));
+  }
 }
 function accepts(m,a){
-  const t=norm(a);if(m.acc.has(t))return true;
-  for(const s of SUF)if(t.endsWith(s)&&t.length>s.length+1){const b=t.slice(0,-s.length);if(m.acc.has(b))return true}
+  const t=norm(a);
+  if(cap())return m.cacc.has(t)||m.cacc.has(t.replace(/(してぃー?|市)$/,''));
+  if(m.acc.has(t))return true;
+  if(!A.town)for(const s of SUF)if(t.endsWith(s)&&t.length>s.length+1&&m.acc.has(t.slice(0,-s.length)))return true;
   return false;
 }
 
-/* ---------- 設定 ---------- */
-function buildSetup(){
-  const opts=[{v:-1,t:'全世界',k:D.m.length}].concat(D.R.map((r,i)=>({v:i,t:short(r.n),k:r.k})));
-  $('scopeOpts').innerHTML=opts.map(o=>`<button type="button" data-v="${o.v}" aria-pressed="${o.v===cfg.scope}">${o.t}<small>${o.k}</small></button>`).join('');
-  for(const x of $('modeOpts').children)x.setAttribute('aria-pressed',x.dataset.v===cfg.mode);
-  showBest();
+/* ---------- 設定画面 ---------- */
+const DESC={s:'答えが入った地図を眺めて覚えます。タップで読み仮名も表示。「答えを隠す」で暗記カードのようにめくれます。',c:'あいうえお順のカードを地図へドラッグ。カードをタップしてから地図をタップしても置けます。',f:'地図をタップして入力します。ひらがな・カタカナでも正解です。'};
+const listFor=c=>D.m.filter(m=>(c.scope<0||m.r===c.scope)&&(c.what!=='cap'||m.cn));
+function setupView(){
+  for(const id of ['what','mode'])for(const b of $(id+'Opts').children)b.setAttribute('aria-pressed',b.dataset.v===cfg[id]);
+  $('scopeOpts').innerHTML=[A.all,...D.R.map(r=>r.n.replace(/(総合)?振興局$/,''))].map((t,i)=>`<button type="button" data-v="${i-1}" aria-pressed="${i-1===cfg.scope}">${t}<small>${listFor({...cfg,scope:i-1}).length}</small></button>`).join('');
+  $('desc').textContent=DESC[cfg.mode];
+  const k=keyOf(cfg),b=store.best[k],r=store.run[k];
+  $('best').textContent=b&&cfg.mode!=='s'?`最高記録：1回目で ${b.ok} / ${b.n} 正解`:'';
+  $('cont').hidden=!r;
+  if(r)$('cont').textContent=`続きから（${Object.keys(r.fix).length} / ${r.list.length}）`;
+  $('go').textContent=r?'最初から':'スタート';$('go').className=r?'alt':'main';$('go').disabled=false;
+  $('back').hidden=!S;
 }
-function showBest(){const b=store[key()];$('best').textContent=b?`この設定の最高記録：${b.ok}/${b.n} 正解`:'';}
-$('scopeOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.scope=+b.dataset.v;for(const x of $('scopeOpts').children)x.setAttribute('aria-pressed',x===b);showBest()});
-$('modeOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.mode=b.dataset.v;for(const x of $('modeOpts').children)x.setAttribute('aria-pressed',x===b);showBest()});
-$('go').onclick=()=>{$('setup').hidden=true;start()};
-$('menuBtn').onclick=()=>{buildSetup();$('setup').hidden=false};
-const inScope=m=>cfg.scope<0||m.r===cfg.scope;
-const free=()=>cfg.mode==='f';
+$('setup').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||!D)return;
+  const id=b.parentNode.id.replace('Opts','');cfg[id]=id==='scope'?+b.dataset.v:b.dataset.v;setupView();
+});
+$('go').onclick=()=>start();
+$('cont').onclick=()=>start(store.run[keyOf(cfg)]);
+$('back').onclick=()=>{$('setup').hidden=true};
+$('menuBtn').onclick=()=>{if(!D)return;if(S)cfg={scope:S.scope,mode:S.mode,what:S.what};setupView();$('setup').hidden=false};
 
-function start(){
-  const list=D.m.filter(inScope);
-  S={list,ans:{},sel:null,cur:null,checked:false,lock:new Set(),showAns:false,tray:list.map(m=>m.c).sort(byYomi)};
-  $('tray').dataset.m='カードを全部置きました。確認ボタンで答え合わせ！';
-  $('sub').textContent=(cfg.scope<0?'全世界':D.R[cfg.scope].n)+'・'+list.length+'か国・'+(free()?'自由入力':'選択肢あり');
-  for(const m of D.m)pathEl[m.c].setAttribute('class','m'+(inScope(m)?'':' off'));
-  $('tray').hidden=free();$('inp').hidden=!free();$('check').hidden=false;
-  setCur(null);
-  msg(free()?'国をタップして名前を入力':'カードを地図の国へドラッグ');
-  fitView();render();
+/* ---------- 開始 ---------- */
+const n=o=>Object.keys(o).length;
+const done=()=>S.mode!=='s'&&n(S.fix)===S.list.length;
+function start(run,sub){
+  const list=run?run.list.map(c=>byC[c]).filter(Boolean):sub||listFor(cfg);
+  S={...cfg,list,inn:new Set(list.map(m=>m.c)),sub:run?run.sub:!!sub,ans:run?{...run.ans}:{},fix:run?{...run.fix}:{},wrong:run?{...run.wrong}:{},miss:run?{...run.miss}:{},sel:null,cur:null,arm:false,hide:false,open:new Set()};
+  store.cfg={...cfg};$('setup').hidden=true;
+  $('sub').textContent=[S.scope<0?A.all:D.R[S.scope].n,list.length+A.unit,(cap()?'首都・':'')+{s:'学習',c:'選択肢あり',f:'自由入力'}[S.mode]].join('・')+(S.sub?'（苦手）':'');
+  $('tray').hidden=S.mode!=='c';$('inp').hidden=S.mode!=='f';$('study').hidden=S.mode!=='s';
+  $('tray').scrollLeft=0;$('hideBtn').setAttribute('aria-pressed',false);
+  render();setCur(null);
+  msg(S.mode==='s'?`${A.thing}をタップすると詳しく見られます`:S.mode==='f'?`${A.thing}をタップして入力`:`カードを地図の${A.thing}へドラッグ`);
+  fitView();saveRun();
 }
 function msg(t){$('msg').hidden=!t;$('msg').textContent=t||''}
 
-function drawBase(){
-  $('ms').innerHTML=D.m.map(m=>`<path class="m" data-c="${m.c}" d="${m.d}"/>`).join('');
-  for(const p of $('ms').children)pathEl[p.dataset.c]=p;
-  $('gray').setAttribute('d',D.G);
-  $('dots').innerHTML=D.m.filter(isDot).map(m=>`<circle class="m" data-c="${m.c}" cx="${m.x}" cy="${m.y}" r="1"/>`).join('');
-  for(const p of $('dots').children)dotEl[p.dataset.c]=p;
-}
-
 /* ---------- 表示（拡大・移動） ---------- */
+const PAD=[18,48,18,16];
 function fitView(){
-  const w=svg.clientWidth,h=svg.clientHeight;
-  const b=cfg.scope<0?[0,0,D.W,D.H]:D.R[cfg.scope].b;
-  const pad=24,bw=b[2]-b[0],bh=b[3]-b[1];
-  const s=Math.min((w-pad*2)/bw,(h-pad*2)/bh);
-  fit={s};view={s,x:(w-bw*s)/2-b[0]*s,y:(h-bh*s)/2-b[1]*s};apply();
+  const w=svg.clientWidth,h=svg.clientHeight,b=S&&S.scope>=0?D.R[S.scope].b:[0,0,D.W,D.H];
+  const bw=b[2]-b[0],bh=b[3]-b[1],aw=w-PAD[0]-PAD[2],ah=Math.max(60,h-PAD[1]-PAD[3]);
+  const s=Math.min(aw/bw,ah/bh);base=(w-36)/1000;
+  fit={s};view={s,x:PAD[0]+(aw-bw*s)/2-b[0]*s,y:PAD[1]+(ah-bh*s)/2-b[1]*s};apply();
 }
+const dotR=()=>Math.max(1.8,Math.min(7,1.8+1.75*Math.log2(view.s/base)));
+let raf=0;
 function apply(){
   vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.s})`);
-  $('labs').setAttribute('font-size',12/view.s);$('labs').setAttribute('stroke-width',3.2/view.s);for(const k in dotEl)dotEl[k].setAttribute('r',6.5/view.s);
+  const r=dotR()/view.s;for(const k in dotEl)dotEl[k].setAttribute('r',r);
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawLabels()});
 }
-const maxS=()=>svg.clientWidth/1000*90;
-function zoomAt(f,cx,cy){
-  const ns=Math.max(fit.s*.7,Math.min(maxS(),view.s*f));f=ns/view.s;
-  view.x=cx-(cx-view.x)*f;view.y=cy-(cy-view.y)*f;view.s=ns;apply();
-}
+const lim=s=>Math.max(fit.s*.7,Math.min(svg.clientWidth*A.max/1000,s));
+function zoomAt(f,cx,cy){const s=lim(view.s*f);f=s/view.s;view={s,x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f};apply()}
+const px=m=>[view.x+m.x*view.s,view.y+m.y*view.s];
 function ensureVisible(m){
-  const w=svg.clientWidth,h=svg.clientHeight,x=view.x+m.x*view.s,y=view.y+m.y*view.s;
-  if(x<40||x>w-60||y<50||y>h-30){view.x+=w/2-x;view.y+=h/2-y;apply()}
+  const w=svg.clientWidth,h=svg.clientHeight,[x,y]=px(m);
+  if(x<30||x>w-60||y<56||y>h-24){view.x+=w/2-x;view.y+=(h+24)/2-y;apply()}
 }
 $('zin').onclick=()=>zoomAt(1.6,svg.clientWidth/2,svg.clientHeight/2);
 $('zout').onclick=()=>zoomAt(1/1.6,svg.clientWidth/2,svg.clientHeight/2);
-$('zfit').onclick=fitView;
+$('zfit').onclick=()=>D&&fitView();
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-let lw=0;addEventListener('resize',()=>{const w=svg.clientWidth;if(fit&&w!==lw){lw=w;fitView()}});
+/* キーボードが出たら画面の見える部分に合わせ、答える場所を隠さない */
+const vv=window.visualViewport;
+function fitKeyboard(){$('app').style.height=vv&&vv.scale<1.01?vv.height+'px':'';window.scrollTo(0,0)}
+if(vv)vv.addEventListener('resize',fitKeyboard);
+let lw=0;
+new ResizeObserver(()=>{if(!D)return;const w=svg.clientWidth;if(w!==lw){lw=w;fitView()}else if(S&&S.cur)ensureVisible(byC[S.cur]);else apply()}).observe(svg);
 
 const pts=new Map();let gest=null;
 svg.addEventListener('pointerdown',e=>{
   svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size===1)gest={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,multi:false};
-  else if(pts.size===2&&gest){const [a,b]=[...pts.values()];gest.multi=true;gest.d0=Math.hypot(a.x-b.x,a.y-b.y);gest.s0=view.s;gest.m0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};gest.v0={...view}}
+  if(pts.size===1)gest={sx:e.clientX,sy:e.clientY,v:{...view},moved:false,multi:false};
+  else if(pts.size===2&&gest){const [a,b]=[...pts.values()];gest.multi=true;gest.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;gest.m0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};gest.v={...view}}
 });
 svg.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId)||!gest)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const r=svg.getBoundingClientRect();
   if(pts.size>=2&&gest.d0){
-    const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-    const ns=Math.max(fit.s*.7,Math.min(maxS(),gest.s0*d/gest.d0)),f=ns/gest.v0.s;
-    const mx=gest.m0.x-r.left,my=gest.m0.y-r.top;
-    view.s=ns;view.x=mx-(mx-gest.v0.x)*f+(m.x-gest.m0.x);view.y=my-(my-gest.v0.y)*f+(m.y-gest.m0.y);apply();gest.moved=true;
-  }else if(!gest.multi){
+    const r=svg.getBoundingClientRect(),[a,b]=[...pts.values()],s=lim(gest.v.s*Math.hypot(a.x-b.x,a.y-b.y)/gest.d0),f=s/gest.v.s;
+    view={s,x:(a.x+b.x)/2-r.left-(gest.m0.x-r.left-gest.v.x)*f,y:(a.y+b.y)/2-r.top-(gest.m0.y-r.top-gest.v.y)*f};apply();
+  }else{
     const dx=e.clientX-gest.sx,dy=e.clientY-gest.sy;
-    if(Math.hypot(dx,dy)>6)gest.moved=true;
-    if(gest.moved){view.x=gest.vx+dx;view.y=gest.vy+dy;apply()}
+    if(Math.hypot(dx,dy)>8)gest.moved=true;
+    if(gest.moved){view.x=gest.v.x+dx;view.y=gest.v.y+dy;apply()}
   }
 });
 function endPt(e){
-  if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
-  if(pts.size===0){if(gest&&!gest.moved&&!gest.multi&&e.type==='pointerup')mapTap(e.clientX,e.clientY);gest=null}
-  else if(pts.size===1&&gest){const p=[...pts.values()][0];gest.sx=p.x;gest.sy=p.y;gest.vx=view.x;gest.vy=view.y;gest.d0=0}
+  if(!pts.delete(e.pointerId)||!gest)return;
+  if(!pts.size){if(!gest.moved&&!gest.multi&&e.type==='pointerup')mapTap(e.clientX,e.clientY);gest=null}
+  else if(pts.size===1){const p=[...pts.values()][0];gest={sx:p.x,sy:p.y,v:{...view},moved:true,multi:true}}
 }
 svg.addEventListener('pointerup',endPt);svg.addEventListener('pointercancel',endPt);
 
+/* 指の位置にある場所。海や対象外に落ちたら、近くの小さい場所を拾う */
 function target(cx,cy){
-  if(!S||S.checked)return null;
-  const el=document.elementFromPoint(cx,cy),p=el&&el.closest&&el.closest('#ms path,#dots circle');
-  return p&&!p.classList.contains('off')&&!S.lock.has(p.dataset.c)?p.dataset.c:null;
+  if(!S)return null;
+  const el=document.elementFromPoint(cx,cy);if(!el||!svg.contains(el))return null;
+  const c=el.dataset.c;if(c&&S.inn.has(c))return c;
+  const r=svg.getBoundingClientRect();let best=null,bd=24;
+  for(const m of S.list){const [x,y]=px(m),d=Math.hypot(x+r.left-cx,y+r.top-cy);if(d<bd){bd=d;best=m.c}}
+  return best;
 }
-let hot=null;
-function setHot(c){if(hot===c)return;const h0=hot;if(hot&&hot!==S.cur)pathEl[hot].classList.remove('hot');hot=c;if(c)pathEl[c].classList.add('hot');sync(h0);sync(c)}
-function sync(c){if(c&&dotEl[c])dotEl[c].setAttribute('class',pathEl[c].getAttribute('class'))}
-function syncAll(){for(const k in dotEl)sync(k)}
-
+const free=c=>c&&!S.fix[c]?c:null;
 function mapTap(cx,cy){
-  if(!S||S.checked)return;
   const t=target(cx,cy);if(!t)return;
-  if(free()){setCur(t);$('tx').focus();return}
-  if(S.sel)place(S.sel,t);else if(S.ans[t])unplace(t);
+  if(S.mode==='s'){S.open.add(t);setCur(t);return}
+  if(S.fix[t]){info(t);return}
+  if(S.arm){peek(t);return}
+  if(S.mode==='f'){commit();setCur(t);$('tx').focus();return}
+  if(S.sel)place(S.sel,t);else if(S.ans[t]){delete S.ans[t];render();saveRun()}
+  else if(cap())msg(`ここは ${byC[t].n}`);
 }
+function info(c){const m=byC[c];msg((cap()?`${m.n}：`:'')+`${nm(m)}（${yo(m)}）`)}
 
-/* ---------- 選択肢モード ---------- */
+/* ---------- 選択肢 ---------- */
 function place(card,at){
-  const prev=S.ans[at];
-  S.tray=S.tray.filter(x=>x!==card);
-  if(prev)S.tray.push(prev);
-  S.ans[at]=card;S.sel=null;msg('');render();
+  for(const k in S.ans)if(S.ans[k]===card)delete S.ans[k];
+  S.ans[at]=card;delete S.wrong[at];S.sel=null;msg('');render();saveRun();
 }
-function unplace(at){const c=S.ans[at];if(!c)return;delete S.ans[at];S.tray.push(c);render()}
-
-const gh=$('ghost');let drag=null;
+function tray(){
+  const used=new Set(Object.values(S.ans));
+  return S.list.filter(m=>!S.fix[m.c]&&!used.has(m.c)).sort((a,b)=>yo(a).localeCompare(yo(b),'ja'));
+}
+const gh=$('ghost');let drag=null,hot=null;
+function setHot(c){
+  if(hot===c)return;const o=hot;hot=c;if(o)paint(o);
+  if(c){paint(c);if(cap())msg(`ここは ${byC[c].n}`)}
+}
 $('tray').addEventListener('pointerdown',e=>{
-  const c=e.target.closest('.card');if(!c||!S||S.checked)return;
+  const c=e.target.closest('.card');if(!c)return;
   drag={c:c.dataset.c,el:c,sx:e.clientX,sy:e.clientY,on:false,id:e.pointerId,mouse:e.pointerType==='mouse'};
 });
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
   if(!drag.on){
-    const go=drag.mouse?Math.hypot(dx,dy)>6:(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx));
-    if(!go){if(Math.abs(dx)>10)drag=null;return}
-    drag.on=true;gh.textContent=byC[drag.c].n;gh.style.display='block';drag.el.style.opacity=.3;
+    if(!(drag.mouse?Math.hypot(dx,dy)>6:Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))){if(!drag.mouse&&Math.abs(dx)>10)drag=null;return}
+    drag.on=true;gh.textContent=nm(byC[drag.c]);gh.style.display='block';drag.el.style.opacity=.3;
     try{drag.el.setPointerCapture(e.pointerId)}catch(_){}
   }
-  e.preventDefault();
   gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
-  setHot(target(e.clientX,e.clientY));
-},{passive:false});
+  setHot(free(target(e.clientX,e.clientY)));
+});
 function dragEnd(e){
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag;drag=null;
   if(d.on){
-    gh.style.display='none';d.el.style.opacity='';
-    const t=e.type==='pointerup'?target(e.clientX,e.clientY):null;setHot(null);
-    if(t)place(d.c,t);
+    gh.style.display='none';d.el.style.opacity='';setHot(null);
+    const t=e.type==='pointerup'?free(target(e.clientX,e.clientY)):null;if(t)place(d.c,t);
   }else if(e.type==='pointerup'){
-    S.sel=S.sel===d.c?null:d.c;
+    S.sel=S.sel===d.c?null:d.c;arm(false);
     for(const x of $('tray').children)x.classList.toggle('sel',x.dataset.c===S.sel);
-    msg(S.sel?`「${byC[S.sel].n}」を置く場所をタップ`:'');
+    msg(S.sel?`「${nm(byC[S.sel])}」を置く場所をタップ`:'');
   }
 }
 addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 
-/* ---------- 自由入力モード ---------- */
+/* ---------- 選んでいる場所（自由入力・学習） ---------- */
 function setCur(c){
-  if(S&&S.cur&&pathEl[S.cur])pathEl[S.cur].classList.remove('cur');
-  if(!S)return;S.cur=c;
-  const tx=$('tx');
-  if(c){pathEl[c].classList.add('cur');tx.disabled=false;tx.value=S.ans[c]||'';$('curName').textContent='オレンジの国の名前は？';ensureVisible(byC[c])}
-  else{tx.value='';tx.disabled=true;$('curName').textContent=S.checked?'答え合わせ済み':'地図の国をタップして名前を入力'}
-  syncAll();
+  const o=S.cur;S.cur=c;if(o)paint(o);if(c)paint(c);
+  const m=c&&byC[c];
+  if(S.mode==='f'){
+    $('tx').disabled=!c;$('tx').value=c&&S.ans[c]||'';
+    $('q').textContent=done()?'全部終わりました':!c?`地図の${A.thing}をタップして入力`:cap()?`${m.n} の首都は？`:`オレンジの${A.thing}の名前は？`;
+    $('tx').placeholder=cap()?'例：とうきょう／東京':A.ex;
+  }else if(S.mode==='s'){
+    const shut=c&&S.hide&&!S.open.has(c),x=shut?'？？？':'';
+    $('flip').hidden=!shut;
+    $('sn').textContent=!c?`${A.thing}をタップしてください`:shut&&!cap()?x:m.n;
+    $('sy').textContent=!c||shut&&!cap()?'':m.k===norm(m.n)&&!A.town?'':m.k;
+    $('sc').textContent=!c||A.town?'':shut?(cap()?'首都 '+x:''):m.cn?`首都 ${m.cn}`+(/[一-龠]/.test(m.cn)?`（${m.ck}）`:''):'首都 なし';
+    $('st').textContent=!c||shut?'':A.town?D.R[m.r].n:m.nt||'';
+  }
+  if(c)ensureVisible(m);
+  drawLabels();
 }
-function nextOpen(from){
+function near(from){
   let best=null,bd=1e9;const f=byC[from];
-  for(const m of S.list){if(m.c===from||S.ans[m.c]||S.lock.has(m.c))continue;const d=Math.hypot(m.x-f.x,m.y-f.y);if(d<bd){bd=d;best=m.c}}
+  for(const m of S.list){if(m.c===from||S.ans[m.c]||S.fix[m.c])continue;const d=Math.hypot(m.x-f.x,m.y-f.y);if(d<bd){bd=d;best=m.c}}
   return best;
 }
+function go(c){setCur(c);if(c)$('tx').focus();else $('tx').blur()}
+function commit(){
+  if(!S.cur)return;const v=$('tx').value.trim();
+  if(v){if(v!==S.ans[S.cur]){S.ans[S.cur]=v;delete S.wrong[S.cur]}}else delete S.ans[S.cur];
+  render();saveRun();
+}
 $('fm').addEventListener('submit',e=>{
-  e.preventDefault();if(!S||!S.cur||S.checked)return;
-  const v=$('tx').value.trim();
-  if(v)S.ans[S.cur]=v;else delete S.ans[S.cur];
-  const n=nextOpen(S.cur);render();
-  if(n){setCur(n);$('tx').focus()}else{setCur(null);$('tx').blur();msg('全部入力しました。確認ボタンで答え合わせ！')}
+  e.preventDefault();if(!S||!S.cur)return;
+  commit();const c=near(S.cur);go(c);if(!c)msg('全部入力しました。「確認」で答え合わせ！');
 });
-$('clr').onclick=()=>{if(!S||!S.cur)return;delete S.ans[S.cur];$('tx').value='';render();$('tx').focus()};
-$('skip').onclick=()=>{if(!S||!S.cur)return;const n=nextOpen(S.cur);if(n){setCur(n);$('tx').focus()}};
-$('cls').onclick=()=>{setCur(null);$('tx').blur()};
+$('tx').addEventListener('input',()=>{$('check').disabled=!n(S.ans)&&!$('tx').value.trim()});
+$('skip').onclick=()=>{
+  if(!S.cur){const m=S.list.find(m=>!S.ans[m.c]&&!S.fix[m.c]);if(m)go(m.c);return}
+  commit();const open=S.list.filter(m=>!S.ans[m.c]&&!S.fix[m.c]);if(!open.length)return;
+  const i=open.findIndex(m=>m.c===S.cur);go(open[(i+1)%open.length].c);
+};
+function step(d){
+  const l=[...S.list].sort((a,b)=>a.k.localeCompare(b.k,'ja')),i=l.findIndex(m=>m.c===S.cur);
+  const c=l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].c;if(S.hide)S.open.delete(c);setCur(c);
+}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('flip').onclick=()=>{S.open.add(S.cur);setCur(S.cur)};
+$('hideBtn').onclick=()=>{S.hide=!S.hide;S.open.clear();$('hideBtn').setAttribute('aria-pressed',S.hide);msg(S.hide?'タップで1つずつめくれます':'');setCur(S.cur)};
 
 /* ---------- 描画 ---------- */
-function render(){
-  if(!free()){
-    S.tray.sort(byYomi);
-    $('tray').innerHTML=S.tray.map(c=>`<div class="card${S.sel===c?' sel':''}" data-c="${c}">${byC[c].n}<small>${byC[c].k}</small></div>`).join('');
-  }
-  for(const m of S.list)pathEl[m.c].classList.toggle('put',!!S.ans[m.c]&&!S.checked);
-  drawLabels();syncAll();
-  const n=S.list.length,k=Object.keys(S.ans).length;
-  if(!S.checked)$('count').textContent=(free()?'入力 ':'置いた数 ')+`${k} / ${n}`;
-  $('check').disabled=S.checked||(free()?k===0:k<n);
-  if(!S.checked)$('extra').innerHTML='';
+function paint(c){
+  const k='m'+(!S.inn.has(c)?' off':hot===c||S.cur===c?' cur':S.fix[c]===1?' ok':S.fix[c]?' pk':S.wrong[c]&&!S.ans[c]?' ng':S.ans[c]?' put':'');
+  pathEl[c].setAttribute('class',k);if(dotEl[c])dotEl[c].setAttribute('class',k);
 }
-function nameOf(m){const a=S.ans[m.c];if(!a)return '';return free()?a:byC[a].n}
+function render(){
+  for(const m of D.m)paint(m.c);
+  if(S.mode==='c')$('tray').innerHTML=tray().map(m=>`<div class="card${S.sel===m.c?' sel':''}" data-c="${m.c}">${nm(m)}<small>${yo(m)}</small></div>`).join('');
+  const f=n(S.fix),a=n(S.ans),fin=done();
+  $('row').hidden=S.mode==='s'||fin;$('end').hidden=!fin;
+  if(fin)$('tray').hidden=$('inp').hidden=true;
+  $('count').innerHTML=`済 <b>${f}</b> / ${S.list.length}`+(a?`<br>未確認 ${a}`:'');
+  $('check').disabled=!a;
+  drawLabels();
+}
+function labelOf(m){
+  const c=m.c;
+  if(S.mode==='s'){const o=!S.hide||S.open.has(c);return cap()?[m.n+(o?'／'+m.cn:''),'']:o?[m.n,'']:null}
+  if(S.fix[c])return [nm(m),S.fix[c]===1?'ok':'pk'];
+  if(S.ans[c])return [S.mode==='f'?S.ans[c]:nm(byC[S.ans[c]]),''];
+  if(S.wrong[c])return [S.wrong[c],'ng'];
+  return cap()?[m.n,'base']:null;
+}
+/* 重なる文字は省き、拡大すると出てくる */
 function drawLabels(){
-  const g=$('labs');g.textContent='';
+  const g=$('labs');g.textContent='';if(!S)return;
+  const w=svg.clientWidth,h=svg.clientHeight,box=[],L=[],r=dotR();
   for(const m of S.list){
-    let t=nameOf(m),cls='';
-    if(S.checked&&t&&!S.res[m.c])cls='ng';
-    if(S.showAns&&!S.res[m.c]){t=m.n;cls='ans'}
-    if(!t)continue;
-    const e=document.createElementNS(NS,'text');e.setAttribute('x',m.x);e.setAttribute('y',m.y);if(cls)e.setAttribute('class',cls);if(isDot(m))e.setAttribute('dy','-1.2em');e.textContent=t;g.appendChild(e);
+    const t=labelOf(m);if(!t)continue;const [x,y0]=px(m);
+    if(x<-60||x>w+60||y0<-20||y0>h+20)continue;
+    L.push({m,x,y:y0-(dotEl[m.c]?r+8:0),t:t[0],k:t[1],p:(S.cur===m.c?1e9:t[1]==='ng'?1e8:t[1]==='base'?0:1e6)+m.a});
   }
+  L.sort((a,b)=>b.p-a.p);const f=document.createDocumentFragment();
+  for(const l of L){
+    let q=0;for(const ch of l.t)q+=ch.charCodeAt(0)<256?6.5:12;
+    const b=[l.x-q/2-1,l.y-7,l.x+q/2+1,l.y+7];
+    if(box.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;
+    box.push(b);const e=document.createElementNS(NS,'text');
+    e.setAttribute('x',l.x);e.setAttribute('y',l.y);if(l.k)e.setAttribute('class',l.k);e.textContent=l.t;f.appendChild(e);
+  }
+  g.appendChild(f);
 }
 
-/* ---------- 答え合わせ ---------- */
-const isOk=m=>{const a=S.ans[m.c];if(!a)return false;return free()?accepts(m,a):a===m.c};
-$('check').onclick=()=>{
-  setCur(null);$('tx').blur();
-  S.checked=true;S.sel=null;S.res={};let ok=0,blank=0;
-  for(const m of S.list){
-    const good=isOk(m);S.res[m.c]=good;if(good)ok++;if(!S.ans[m.c])blank++;
-    const p=pathEl[m.c];p.classList.remove('put','cur','hot');if(good)p.classList.add('ok');else if(S.ans[m.c])p.classList.add('ng');
+/* ---------- 答え合わせ・答えを見る ---------- */
+function first(){return S.list.filter(m=>S.fix[m.c]===1&&!S.miss[m.c]).length}
+function after(){
+  const ok=first(),k=keyOf(S),b=store.best[k];
+  if(!S.sub&&ok&&(!b||ok>b.ok))store.best[k]={ok,n:S.list.length};
+  arm(false);render();setCur(null);
+  if(done()){
+    const weak=S.list.length-ok;$('retry').hidden=!weak;$('retry').textContent=`苦手だけもう一度（${weak}）`;
+    $('tx').blur();msg(weak?`完了！ 1回目で正解 ${ok} / ${S.list.length}`:'全問、1回目で正解！おめでとう！');
   }
-  $('check').hidden=true;
-  const n=S.list.length,b=store[key()];
-  if(!b||ok>b.ok){store[key()]={ok,n};save()}
-  render();setCur(null);
-  $('count').innerHTML=`<b style="font-size:18px">${ok} / ${n}</b> 正解`;
-  $('tray').dataset.m=ok===n?'全問正解です。おめでとう！':'「間違いだけやり直す」で間違えたところをもう一度';
-  $('extra').innerHTML=(ok<n?'<button class="sec" id="redo" type="button">'+(free()?'残りをやり直す':'間違いだけやり直す')+'</button> <button class="sec" id="ans" type="button">答え</button>':'')+' <button class="sec" id="again" type="button">もう一度</button>';
-  msg(ok===n?'全問正解！':(free()&&blank?`赤は間違い、色なしは未回答（${blank}）`:'赤い国が間違い。赤字はあなたの答えです'));
-  if($('redo'))$('redo').onclick=redo;
-  if($('ans'))$('ans').onclick=()=>{S.showAns=true;drawLabels();msg('緑字が正解の名前です')};
-  $('again').onclick=start;
-};
-function redo(){
-  for(const m of S.list){
-    const p=pathEl[m.c];p.classList.remove('ok','ng');
-    if(S.res[m.c]){p.classList.add('ok');S.lock.add(m.c)}
-    else if(S.ans[m.c]){if(!free())S.tray.push(S.ans[m.c]);delete S.ans[m.c]}
-  }
-  S.checked=false;S.showAns=false;$('check').hidden=false;
-  $('tray').dataset.m='カードを全部置きました。確認ボタンで答え合わせ！';
-  msg(free()?'残りの国をタップして入力':'残ったカードをもう一度置こう');render();setCur(null);
+  saveRun();
 }
+$('check').onclick=()=>{
+  if(S.mode==='f')commit();
+  let ok=0,all=0;S.sel=null;if(!n(S.ans))return;
+  for(const c in S.ans){
+    const a=S.ans[c],good=S.mode==='f'?accepts(byC[c],a):a===c;all++;
+    if(good){S.fix[c]=1;ok++;delete S.wrong[c]}else{S.miss[c]=1;S.wrong[c]=S.mode==='f'?a:nm(byC[a])}
+  }
+  S.ans={};$('tx').blur();
+  msg(`${all}問中 ${ok}問 正解`+(ok<all?'。赤は間違い、もう一度どうぞ':'！'));after();
+};
+function arm(v){S.arm=v;$('peek').setAttribute('aria-pressed',v)}
+function peek(c){
+  S.miss[c]=1;S.fix[c]=2;delete S.wrong[c];delete S.ans[c];
+  if(S.mode==='c')for(const k in S.ans)if(S.ans[k]===c)delete S.ans[k];
+  if(S.sel===c)S.sel=null;info(c);after();
+}
+$('peek').onclick=()=>{
+  if(S.mode==='f'&&S.cur){peek(S.cur);return}
+  arm(!S.arm);msg(S.arm?'答えを見たい場所をタップ':'');
+};
+$('retry').onclick=()=>{cfg={scope:S.scope,mode:S.mode,what:S.what};start(null,S.list.filter(m=>S.miss[m.c]))};
+$('again').onclick=()=>{cfg={scope:S.scope,mode:S.mode,what:S.what};start()};
 
 /* ---------- 読み込み ---------- */
 fetch('data.json').then(r=>r.json()).then(d=>{
   D=d;for(const m of D.m)byC[m.c]=m;
-  buildAccept();drawBase();buildSetup();$('sub').textContent='設定を選んでスタート';msg('設定を選んでスタート');
-  fitView();
-}).catch(()=>msg('地図データを読み込めませんでした。ページを開き直してください。'));
+  buildAccept();
+  $('ms').innerHTML=D.m.map(m=>`<path class="m" data-c="${m.c}" d="${m.d}"/>`).join('');
+  for(const p of $('ms').children)pathEl[p.dataset.c]=p;
+  if(!A.town){
+    $('dots').innerHTML=D.m.filter(m=>m.a<3.5).map(m=>`<circle class="m" data-c="${m.c}" cx="${m.x}" cy="${m.y}"/>`).join('');
+    for(const p of $('dots').children)dotEl[p.dataset.c]=p;
+    $('gray').setAttribute('d',D.G);$('whatBox').hidden=false;
+  }else $('lr').setAttribute('d',D.L.reg);
+  const c=store.cfg;if(c&&c.scope<D.R.length)cfg={...cfg,...c};
+  $('sub').textContent='設定を選んでスタート';msg('');setupView();fitView();
+}).catch(e=>{console.error(e);msg('地図データを読み込めませんでした。ページを開き直してください。');$('best').textContent='地図データを読み込めませんでした。ページを開き直してください。'});
 }
 </script>
 </body>
